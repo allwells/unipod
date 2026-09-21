@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Unipod
 
-## Getting Started
+A one-page demo site for a fictional startup incubator, used to deploy and test the Swift Agents chatbot widget. The site content is placeholder; the point is to give the widget a realistic page to live on.
 
-First, run the development server:
+Built with Next.js 16 (App Router), React 19 and Tailwind CSS 4.
+
+## Getting started
+
+Install dependencies and run the dev server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Swift Agents widget
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The widget script is loaded in [src/app/layout.tsx](src/app/layout.tsx) via `next/script`. It reads its configuration from environment variables. Create a `.env.local` file in the project root:
 
-## Learn More
+```bash
+NEXT_PUBLIC_SWIFT_AGENTS_COMPANY_ID=your-company-id
+NEXT_PUBLIC_SWIFT_AGENTS_API_KEY=your-api-key
+```
 
-To learn more about Next.js, take a look at the following resources:
+| Variable                              | Description                               |
+| ------------------------------------- | ----------------------------------------- |
+| `NEXT_PUBLIC_SWIFT_AGENTS_COMPANY_ID` | Passed to the widget as `data-company-id` |
+| `NEXT_PUBLIC_SWIFT_AGENTS_API_KEY`    | Passed to the widget as `data-api-key`    |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Notes:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- If either variable is empty, the widget is not loaded.
+- Restart `bun dev` after changing `.env.local`.
+- Both values end up in the page source, since the widget reads them in the browser. Only use a client-safe key.
+- `.env.local` is gitignored. Do not commit it.
 
-## Deploy on Vercel
+## Project structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- [src/app/page.tsx](src/app/page.tsx): the whole site (nav, hero, programs, FAQ and so on). All content is inline at the top of the file.
+- [src/app/layout.tsx](src/app/layout.tsx): root layout, metadata and the widget script.
+- [src/app/globals.css](src/app/globals.css): Tailwind import and theme colors (accent is `#5b4bff`).
+- [src/app/icon.svg](src/app/icon.svg): favicon, same mark as the nav logo.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Scripts
+
+| Command         | What it does               |
+| --------------- | -------------------------- |
+| `bun dev`       | Start the dev server       |
+| `bun run build` | Create a production build  |
+| `bun start`     | Serve the production build |
+| `bun run lint`  | Run ESLint                 |
+
+## Deploying
+
+The site is fully static. Deploy it to any Next.js host (for example Vercel) and set the two environment variables above in the host's settings. They are read at build time, so changing them requires a redeploy.
